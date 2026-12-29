@@ -123,8 +123,51 @@ generate_uuid <- function(csv_file = file_name) {
 
 # Load and read csv file
 load_from_csv <- function(csv_file = file_name) {
-  assign("in_memory_df", read.csv(file = csv_file, stringsAsFactors = FALSE), envir = globalenv())
+  
+  loaded_df <- read.csv(
+    file = csv_file,
+    stringsAsFactors = FALSE
+  )
+  
+  # Preserve the required data types when CSV is empty
+  if (nrow(loaded_df) == 0) {
+    
+    loaded_df <- data.frame(
+      StudentId = integer(),
+      FullName = character(),
+      Program = character(),
+      YearLevel = integer(),
+      MidtermGrade = numeric(),
+      FinalExamGrade = numeric(),
+      AttendanceRate = numeric(),
+      FinalAverage = numeric(),
+      Remarks = character(),
+      DateRecorded = as.Date(character())
+    )
+    
+  } else {
+    
+    # Ensure columns follow the required data types
+    loaded_df$StudentId <- as.integer(loaded_df$StudentId)
+    loaded_df$FullName <- as.character(loaded_df$FullName)
+    loaded_df$Program <- as.character(loaded_df$Program)
+    loaded_df$YearLevel <- as.integer(loaded_df$YearLevel)
+    loaded_df$MidtermGrade <- as.numeric(loaded_df$MidtermGrade)
+    loaded_df$FinalExamGrade <- as.numeric(loaded_df$FinalExamGrade)
+    loaded_df$AttendanceRate <- as.numeric(loaded_df$AttendanceRate)
+    loaded_df$FinalAverage <- as.numeric(loaded_df$FinalAverage)
+    loaded_df$Remarks <- as.character(loaded_df$Remarks)
+    loaded_df$DateRecorded <- as.Date(
+      as.character(loaded_df$DateRecorded),
+      format = "%Y-%m-%d"
+    )
+    
+  }
+  
+  assign("in_memory_df", loaded_df, envir = globalenv())
+  
   print(sprintf("Data loaded from %s", csv_file))
+  
   return(in_memory_df)
 }
 
@@ -191,7 +234,7 @@ add_record <- function() {
     AttendanceRate = attendance_rate,
     FinalAverage = final_average,
     Remarks = remarks,
-    DateRecorded = format(Sys.Date(), "%Y-%m-%d"),
+    DateRecorded = Sys.Date(),
     stringsAsFactors = FALSE
   )
   
