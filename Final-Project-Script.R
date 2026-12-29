@@ -102,19 +102,39 @@ show_menu <- function() {
 }
 
 # Unique ID generator
-generate_uuid <- function(csv_file = file_name) {
-  existing <- in_memory_df
+# Unique ID generator
+generate_uuid <- function() {
   
-  if (NROW(existing) == 0) {
-    # First record
-    return(as.integer(paste0(format(Sys.Date(), "%Y"), "001")))
+  existing <- in_memory_df
+  current_year <- format(Sys.Date(), "%Y")
+  
+  # Get existing Student IDs as character values
+  existing_ids <- as.character(existing$StudentId)
+  
+  # Filter IDs generated within the current year
+  current_year_ids <- existing_ids[
+    startsWith(existing_ids, current_year)
+  ]
+  
+  # Generate the next sequential number
+  if (length(current_year_ids) == 0) {
+    
+    next_num <- 1
+    
+  } else {
+    
+    suffixes <- as.integer(
+      substring(current_year_ids, 5)
+    )
+    
+    next_num <- max(suffixes, na.rm = TRUE) + 1
+    
   }
   
-  # Extract numeric suffix from last ID "00#"
-  last_id <- max(existing$StudentId)
-  next_num <- as.integer(substr(last_id, 5, 7)) + 1
-  
-  as.integer(paste0(format(Sys.Date(), "%Y"), sprintf("%03d", next_num)))
+  # Combine year and sequential number
+  return(as.integer(
+    paste0(current_year, sprintf("%03d", next_num))
+  ))
 }
 
 # ================================
