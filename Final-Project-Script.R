@@ -173,7 +173,7 @@ load_from_csv <- function(csv_file = file_name) {
 
 # Save in-memory df to csv file
 save_to_csv <- function(df = in_memory_df, csv_file = file_name) {
-  write.csv(df, file = csv_file, row.names = FALSE, quote = FALSE)
+  write.csv(df, file = csv_file, row.names = FALSE)
   print(sprintf("Data saved to %s", csv_file))
 }
 
