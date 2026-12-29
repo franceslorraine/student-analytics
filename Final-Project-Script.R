@@ -411,26 +411,175 @@ statistical_summary <- function() {
 # Data Visualization
 # ================================
 
-visualize_bar_chart <- function(df = in_memory_df, out_file = "passed_vs_failed_by_program.png") {
+# Bar Chart: Passed vs Failed by Program
+visualize_bar_chart <- function(
+    df = in_memory_df,
+    out_file = "passed_vs_failed_by_program.png"
+) {
+  
+  if (nrow(df) == 0) {
+    print("No records available for visualization.")
+    return(invisible(NULL))
+  }
+  
   p <- ggplot(df, aes(x = Program, fill = Remarks)) +
-    geom_bar(position = "dodge") +
-    labs(title = "Passed vs Failed by Program", x = "Program", y = "Count", fill = "Result") +
-    theme_minimal()
+    
+    geom_bar(
+      position = position_dodge(width = 0.85),
+      width = 0.7
+    ) +
+    
+    geom_text(
+      stat = "count",
+      aes(label = after_stat(count)),
+      position = position_dodge(width = 0.85),
+      vjust = -0.5,
+      size = 4,
+      fontface = "bold"
+    ) +
+    
+    scale_fill_manual(
+      values = c(
+        "Failed" = "#E76F51",
+        "Passed" = "#2A9D8F"
+      )
+    ) +
+    
+    scale_y_continuous(
+      breaks = scales::breaks_pretty(),
+      expand = expansion(mult = c(0, 0.15))
+    ) +
+    
+    labs(
+      title = "Student Performance by Academic Program",
+      subtitle = "Distribution of passing and failing students",
+      x = "Academic Program",
+      y = "Number of Students",
+      fill = "Academic Result"
+    ) +
+    
+    theme_minimal(base_size = 12) +
+    
+    theme(
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 16
+      ),
+      plot.subtitle = element_text(
+        hjust = 0.5,
+        size = 10,
+        color = "gray40"
+      ),
+      axis.title = element_text(face = "bold"),
+      axis.text = element_text(color = "gray25"),
+      legend.position = "bottom",
+      legend.title = element_text(face = "bold"),
+      panel.grid.major.x = element_blank(),
+      panel.grid.minor = element_blank(),
+      plot.margin = margin(15, 20, 15, 20)
+    )
+  
   print(p)
-  ggsave(filename = out_file, plot = p, width = 8, height = 5, dpi = 300)
+  
+  ggsave(
+    filename = out_file,
+    plot = p,
+    width = 9,
+    height = 6,
+    dpi = 300
+  )
+  
   print(sprintf("Graph saved to %s", out_file))
 }
 
-visualize_scatter_plot <- function(df = in_memory_df, out_file = "attendance_vs_final_average.png") {
-  p <- ggplot(df, aes(x = AttendanceRate, y = FinalAverage)) +
-    geom_point(size = 3) +
-    geom_smooth(method = "lm", se = FALSE) +
-    labs(title = "Attendance Rate vs Final Average", x = "Attendance Rate", y = "Final Average") +
-    theme_minimal()
+# Scatter Plot: Attendance Rate vs Final Average
+visualize_scatter_plot <- function(
+    df = in_memory_df,
+    out_file = "attendance_vs_final_average.png"
+) {
+  
+  if (nrow(df) == 0) {
+    print("No records available for visualization.")
+    return(invisible(NULL))
+  }
+  
+  p <- ggplot(
+    df,
+    aes(x = AttendanceRate, y = FinalAverage)
+  ) +
+    
+    geom_point(
+      color = "#2878B5",
+      size = 3.5,
+      alpha = 0.8
+    ) +
+    
+    geom_smooth(
+      method = "lm",
+      formula = y ~ x,
+      se = TRUE,
+      color = "#E76F51",
+      fill = "#E76F51",
+      alpha = 0.15,
+      linewidth = 1.2
+    ) +
+    
+    scale_x_continuous(
+      limits = c(0, 100),
+      breaks = seq(0, 100, 20),
+      labels = function(x) paste0(x, "%")
+    ) +
+    
+    scale_y_continuous(
+      limits = c(0, 100),
+      breaks = seq(0, 100, 20)
+    ) +
+    
+    labs(
+      title = "Attendance and Academic Performance",
+      subtitle = "Relationship between student attendance and final average",
+      x = "Attendance Rate (%)",
+      y = "Final Average",
+      caption = "Each point represents one student. The line represents the linear regression trend."
+    ) +
+    
+    theme_minimal(base_size = 12) +
+    
+    theme(
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 16
+      ),
+      plot.subtitle = element_text(
+        hjust = 0.5,
+        size = 10,
+        color = "gray40"
+      ),
+      plot.caption = element_text(
+        hjust = 0.5,
+        size = 9,
+        color = "gray50"
+      ),
+      axis.title = element_text(face = "bold"),
+      axis.text = element_text(color = "gray25"),
+      panel.grid.minor = element_blank(),
+      plot.margin = margin(15, 20, 15, 20)
+    )
+  
   print(p)
-  ggsave(filename = out_file, plot = p, width = 8, height = 5, dpi = 300)
+  
+  ggsave(
+    filename = out_file,
+    plot = p,
+    width = 9,
+    height = 6,
+    dpi = 300
+  )
+  
   print(sprintf("Graph saved to %s", out_file))
-}
+}NY
 
 data_visualization <- function() {
   print("Data Visualization")
